@@ -1,5 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import type { Compra, EstadoCompra, RepositorioCuentas, ResultadoAprobacion, Saldos } from '../cuentas/repositorio.js';
+import type { Compra, EstadoCompra, RepositorioCuentas, ResultadoAnulacion, ResultadoAprobacion, Saldos } from '../cuentas/repositorio.js';
 import type { TipoInforme } from '../dominio/tipos.js';
 
 interface FilaCompra {
@@ -86,6 +86,12 @@ export class CuentasSupabase implements RepositorioCuentas {
       .update({ estado: 'rechazada', wompi_transaccion_id: transaccionId, resuelta_en: new Date().toISOString() })
       .eq('referencia', referencia).eq('estado', 'pendiente');
     if (error) throw new Error(`rechazar compra: ${error.message}`);
+  }
+
+  async anularCompra(referencia: string, transaccionId: string) {
+    const { data, error } = await this.db.rpc('anular_compra', { p_referencia: referencia, p_transaccion_id: transaccionId });
+    if (error) throw new Error(`anular compra: ${error.message}`);
+    return data as ResultadoAnulacion;
   }
 
   async registrarTransaccion(compraId: string, transaccionId: string) {

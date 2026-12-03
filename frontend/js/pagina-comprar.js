@@ -14,7 +14,7 @@ let rangos = [];
 $('#tipos').insertAdjacentHTML('beforeend', Object.entries(TIPOS).map(([k, t]) => `
   <label class="opcion">
     <input type="radio" name="tipo" value="${k}" ${k === inicial ? 'checked' : ''}>
-    <span class="opcion-nombre"><span>${t.nombre}</span><span class="opcion-dato" data-desde="${k}"></span></span>
+    <span class="opcion-nombre"><span>${t.nombre}${k === 'full' ? ' <span class="etiqueta-recomendado">Recomendado</span>' : ''}</span><span class="opcion-dato" data-desde="${k}"></span></span>
     <span class="opcion-texto"><strong>Pide:</strong> ${esc(t.pide)}. ${esc(t.incluye)}</span>
     <span class="opcion-texto">${esc(t.falta)}</span>
   </label>`).join(''));

@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Muy pronto · Carro Sin Rollos</title>
+<meta name="description" content="Carro Sin Rollos: revisa un vehículo usado antes de comprarlo. Muy pronto.">
+<meta name="theme-color" content="#131516">
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/png" href="img/logo-icono.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/main_stylesheet.css">
+<link rel="stylesheet" href="css/app.css">
+<style>
+  .pronto { min-height: 100vh; display: grid; place-items: center; padding: 32px var(--gutter); }
+  .pronto-inner { max-width: 560px; text-align: center; }
+  .pronto .brand { justify-content: center; margin-bottom: 36px; }
+  .pronto h1 { font-family: var(--font-head); font-size: clamp(2rem, 7vw, 3rem); line-height: 1.1; margin: 0 0 16px; }
+  .pronto p { color: var(--text-2); }
+  .pronto .btn-row { justify-content: center; margin-top: 28px; }
+  .pronto .btn-row > * { flex: 0 1 auto; }
+  .pronto .footer-legal { margin-top: 40px; font-size: 0.8rem; }
+  .pronto .brand-name { display: block; }
+</style>
+</head>
+<body>
+
+<svg class="hex-field" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+  <defs>
+    <pattern id="hexes" width="140" height="121" patternUnits="userSpaceOnUse" patternTransform="translate(-40,-30)">
+      <polygon points="70,4 132,39 132,91 70,126 8,91 8,39" fill="none" stroke="#2a3d3a" stroke-width="1.1"/>
+    </pattern>
+    <radialGradient id="fade" cx="25%" cy="15%" r="80%">
+      <stop offset="0%" stop-color="#131516" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#131516" stop-opacity="0.95"/>
+    </radialGradient>
+  </defs>
+  <rect width="1440" height="900" fill="url(#hexes)"/>
+  <rect width="1440" height="900" fill="url(#fade)"/>
+</svg>
+
+<main class="pronto">
+  <div class="pronto-inner">
+    <span class="brand">
+      <img class="brand-icon" src="img/logo-icono.png" alt="" width="30" height="40">
+      <img class="brand-name" src="img/logo-nombre.png" alt="Carro Sin Rollos" width="180" height="15">
+    </span>
+    <p class="eyebrow">Muy pronto</p>
+    <h1>Compra tu próximo usado <span class="grad">sin rollos</span></h1>
+    <p>Estamos terminando los últimos detalles. Muy pronto podrás revisar un vehículo usado antes de comprarlo: SOAT, tecnomecánica, embargos, prendas, multas e impuestos, en un informe claro y con qué hacer en cada caso.</p>
+    <div class="btn-row">
+      <a class="btn-cta" href="ejemplo/informe-de-ejemplo.pdf" target="_blank" rel="noopener"><span>Ver un informe de ejemplo</span></a>
+    </div>
+    <p class="footer-legal">Carro Sin Rollos no es el RUNT ni una entidad oficial.</p>
+  </div>
+</main>
+
+</body>
+</html>

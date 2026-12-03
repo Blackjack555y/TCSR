@@ -2,6 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
+<script src="js/pronto.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Carro Sin Rollos · Revisa un usado antes de comprarlo</title>
 <meta name="description" content="Antes de comprar un carro o moto usada, revisa lo que no se ve: embargos, multas, SOAT, tecnomecánica, reportes de hurto y más. Te decimos qué revisar antes de decidir.">
@@ -101,6 +102,7 @@
       </button>
 
       <p data-cms="hero.apoyo" class="search-support">Consultamos y cruzamos registros públicos y bases de datos vehiculares de Colombia para entregarte un informe claro. Para consultar, crea tu cuenta y compra tu informe.</p>
+      <p class="search-support"><a href="ejemplo/informe-de-ejemplo.pdf" target="_blank" rel="noopener" data-cms="hero.ejemplo">Mira un informe de ejemplo antes de comprar</a></p>
     </form>
 
     <ul class="trust-list" aria-label="Lo que puedes revisar">
@@ -245,12 +247,20 @@
         <a class="btn-secondary mt" href="comprar.html?tipo=vin">Comprar Por VIN</a>
       </article>
       <article class="card check stage-key">
+        <span class="etiqueta-recomendado" data-cms="precios.full.etiqueta">Recomendado</span>
         <h3 data-cms="precios.full.nombre">Full</h3>
         <p data-precio="full:0" class="saldo-num">$ 45.000</p>
         <p data-cms="precios.full.pide"><strong>Pide:</strong> placa y cédula del propietario.</p>
         <p data-cms="precios.full.texto">Todo lo anterior, más multas del SIMIT, impuestos e historial de propietarios. El análisis más completo.</p>
         <a class="btn-cta mt" href="comprar.html?tipo=full"><span>Comprar Full</span></a>
       </article>
+    </div>
+    <div class="ejemplo-precios mt">
+      <a class="btn-secondary" href="ejemplo/informe-de-ejemplo.pdf" target="_blank" rel="noopener" data-cms="precios.ejemplo">Ver un informe de ejemplo</a>
+      <ul class="medios-pago" aria-label="Medios de pago">
+        <li>Tarjeta débito o crédito</li><li>PSE</li><li>Nequi</li><li>Bancolombia</li>
+      </ul>
+      <p class="field-hint center" data-cms="precios.pago">Pago seguro con Wompi, de Grupo Bancolombia.</p>
     </div>
     <div class="card mt">
       <h3 class="card-title">Precio por informe según la cantidad de cada compra</h3>

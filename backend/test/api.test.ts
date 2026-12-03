@@ -120,6 +120,18 @@ describe('consultas', () => {
     expect((await request(a).get(`/api/consultas/${r.body.id}/pdf`).set(otro)).status).toBe(404);
   });
 
+  it('rechaza una placa con formato inválido sin descontar saldo (API-03)', async () => {
+    const a = app();
+    await comprar(a, 'basico', 1);
+    const comun = { tipo: 'basico', consentimiento: { aceptado: true, version: '2026-10' } };
+    for (const placa of ['AB123', 'ABCD1234', '123ABC', 'ÑÑÑ123', '']) {
+      const r = await request(a).post('/api/consultas').set(conToken(token)).send({ ...comun, placa });
+      expect(r.status, placa).toBe(400);
+      expect(JSON.stringify(r.body), placa).toMatch(/[Pp]laca/);
+    }
+    expect((await saldos(a)).basico).toBe(1);
+  });
+
   it('los tres tipos piden sus propios datos', async () => {
     const a = app();
     await comprar(a, 'basico', 1);
@@ -306,6 +318,48 @@ describe('compras con Wompi', () => {
     await request(a).post('/api/webhooks/wompi').send(evento(c.body.widget.reference, 4_500_000, 'DECLINED'));
     expect((await saldos(a)).full).toBe(0);
     expect((await request(a).get('/api/compras').set(conToken(token))).body.compras[0].estado).toBe('rechazada');
+  });
+
+  it('un pago pendiente no da saldo hasta que se aprueba (WOM-03)', async () => {
+    const a = app();
+    const c = await request(a).post('/api/compras').set(conToken(token)).send({ tipo: 'full', cantidad: 1 });
+    await request(a).post('/api/webhooks/wompi').send(evento(c.body.widget.reference, 4_500_000, 'PENDING'));
+    expect((await saldos(a)).full).toBe(0);
+    expect((await request(a).get('/api/compras').set(conToken(token))).body.compras[0].estado).toBe('pendiente');
+    await request(a).post('/api/webhooks/wompi').send(evento(c.body.widget.reference, 4_500_000));
+    expect((await saldos(a)).full).toBe(1);
+  });
+
+  it('un pago anulado antes de aprobarse queda rechazado', async () => {
+    const a = app();
+    const c = await request(a).post('/api/compras').set(conToken(token)).send({ tipo: 'full', cantidad: 1 });
+    await request(a).post('/api/webhooks/wompi').send(evento(c.body.widget.reference, 4_500_000, 'VOIDED'));
+    expect((await saldos(a)).full).toBe(0);
+    expect((await request(a).get('/api/compras').set(conToken(token))).body.compras[0].estado).toBe('rechazada');
+  });
+
+  it('un pago anulado después de aprobarse descuenta el saldo, y un evento viejo no lo devuelve', async () => {
+    const a = app();
+    const c = await request(a).post('/api/compras').set(conToken(token)).send({ tipo: 'vin', cantidad: 6 });
+    const aprobado = evento(c.body.widget.reference, 17_400_000);
+    await request(a).post('/api/webhooks/wompi').send(aprobado);
+    expect((await saldos(a)).vin).toBe(6);
+    const anulado = evento(c.body.widget.reference, 17_400_000, 'VOIDED');
+    await request(a).post('/api/webhooks/wompi').send(anulado);
+    await request(a).post('/api/webhooks/wompi').send(anulado);
+    await request(a).post('/api/webhooks/wompi').send(aprobado);
+    expect((await saldos(a)).vin).toBe(0);
+    expect((await request(a).get('/api/compras').set(conToken(token))).body.compras[0].estado).toBe('anulada');
+  });
+
+  it('si ya gastó parte del saldo, la anulación descuenta lo que queda', async () => {
+    const a = app();
+    const c = await request(a).post('/api/compras').set(conToken(token)).send({ tipo: 'full', cantidad: 2 });
+    await request(a).post('/api/webhooks/wompi').send(evento(c.body.widget.reference, 9_000_000));
+    expect((await request(a).post('/api/consultas').set(conToken(token)).send(full())).status).toBe(202);
+    await servicio.esperarProcesos();
+    await request(a).post('/api/webhooks/wompi').send(evento(c.body.widget.reference, 9_000_000, 'VOIDED'));
+    expect((await saldos(a)).full).toBe(0);
   });
 
   it('la ruta de aprobar sin pago no existe fuera de desarrollo', async () => {

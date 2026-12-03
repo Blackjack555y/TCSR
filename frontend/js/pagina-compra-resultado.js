@@ -37,6 +37,10 @@ for (let i = 0; i < INTENTOS; i++) {
       terminar('El pago no se aprobó', 'No se hizo ningún cargo. Puedes intentarlo otra vez.', `<a class="btn-cta" href="comprar.html?tipo=${c.tipo}"><span>Intentar de nuevo</span></a>`);
       break;
     }
+    if (c.estado === 'anulada') {
+      terminar('El pago fue anulado', 'La pasarela anuló este pago, así que no se acreditó saldo.', `<a class="btn-cta" href="comprar.html?tipo=${c.tipo}"><span>Comprar de nuevo</span></a>`);
+      break;
+    }
   } catch (err) {
     if (err.status === 404) {
       terminar('No encontramos esa compra', 'Revisa tus compras en tu cuenta.', '<a class="btn-secondary" href="cuenta.html">Ver mis compras</a>');

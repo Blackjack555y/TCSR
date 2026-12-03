@@ -19,7 +19,7 @@ export type ResultadoEvento = 'firma_invalida' | 'procesado' | 'ignorado';
 /** Ventana en la que la conciliación revisa compras pendientes. */
 const CONCILIAR_DESDE_MS = 3 * 86_400_000;
 const CONCILIAR_ESPERA_MS = 5 * 60_000;
-const ESTADOS_FINALES_RECHAZO = new Set(['DECLINED', 'VOIDED', 'ERROR']);
+const ESTADOS_FINALES_RECHAZO = new Set(['DECLINED', 'ERROR']);
 
 export class ServicioPagos {
   constructor(
@@ -38,10 +38,17 @@ export class ServicioPagos {
         logger.info('compra aprobada', { referencia: t.reference });
         const compra = await this.cuentas.obtenerCompraPorReferencia(t.reference);
         if (compra && this.notificador) void this.notificador.compraAprobada(compra);
-      } else if (r !== 'ya_aprobada') {
+      } else if (r !== 'ya_aprobada' && r !== 'anulada') {
         // Transacción auténtica que no cuadra: no se acredita y hay que revisarla a mano.
         logger.error('compra no acreditada', { referencia: t.reference, resultado: r });
       }
+    } else if (t.status === 'VOIDED') {
+      // Anulado antes de aprobarse: es un rechazo. Después: se descuenta el saldo de esa compra.
+      const r = await this.cuentas.anularCompra(t.reference, t.id);
+      if (r === 'no_aprobada') await this.cuentas.rechazarCompra(t.reference, t.id);
+      else if (r === 'anulada') logger.warn('compra anulada en Wompi: saldo descontado', { referencia: t.reference });
+      else if (r === 'anulada_parcial') logger.error('compra anulada en Wompi: el cliente ya usó parte del saldo, revisar a mano', { referencia: t.reference });
+      else if (r === 'otra_transaccion') logger.error('anulación de una transacción que no acreditó la compra', { referencia: t.reference });
     } else if (ESTADOS_FINALES_RECHAZO.has(t.status)) {
       await this.cuentas.rechazarCompra(t.reference, t.id);
     }
