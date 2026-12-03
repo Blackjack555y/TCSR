@@ -132,3 +132,17 @@ table.precios td.n, table.precios th.n { text-align: right; font-variant-numeric
   .problem-grid, .stages { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .check-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
+
+/* ---------- precios: recomendado, ejemplo y medios de pago ---------- */
+.etiqueta-recomendado {
+  display: inline-block; width: fit-content;
+  font-family: var(--font-head); font-weight: 700; font-size: 0.7rem; letter-spacing: 0.06em; text-transform: uppercase;
+  color: var(--on-orange); background: var(--orange); border-radius: 999px; padding: 3px 10px; vertical-align: middle;
+}
+.check .etiqueta-recomendado { margin-bottom: -4px; }
+.ejemplo-precios { display: grid; justify-items: center; gap: 12px; }
+.medios-pago { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; list-style: none; padding: 0; margin: 0; }
+.medios-pago li { font-size: 0.8rem; font-weight: 600; color: var(--text-1); background: var(--bg-2); border: 1px solid var(--line); border-radius: 999px; padding: 5px 12px; }
+.ayuda { margin-top: 8px; font-size: 0.84rem; color: var(--text-2); }
+.ayuda summary { cursor: pointer; color: var(--green-1); width: fit-content; }
+.ayuda p { margin-top: 8px; }

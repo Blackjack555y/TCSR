@@ -25,7 +25,8 @@ Pasos para pasar de lo que está en el repositorio a la plataforma en producció
 3. En Authentication > URL Configuration: poner la URL del sitio y agregar `https://sudominio.com/nueva-clave.html` y `https://sudominio.com/ingresar.html` a las URLs de redirección.
 4. En Authentication > Email Templates: copiar `backend/supabase/templates/` (confirmación y recuperación).
 5. Activar "Confirm email" y poner la contraseña mínima en 8 caracteres.
-6. Pasar a plan Pro antes de lanzar: el gratuito se pausa sin uso y no tiene respaldos diarios.
+6. En Authentication > Email: poner **Email OTP Expiration** en `900` (15 minutos). El enlace de recuperar contraseña vence en ese tiempo y es de un solo uso.
+7. Pasar a plan Pro antes de lanzar: el gratuito se pausa sin uso y no tiene respaldos diarios.
 
 Guarda: URL del proyecto, llave pública (anon) y llave secreta (service role).
 
@@ -97,6 +98,11 @@ El servidor no arranca si falta alguna variable obligatoria: el error dice cuál
 3. Decidir qué pasa con la encuesta: está en `mocks/encuesta/` y deja de estar en línea.
 
 ## 9. Antes de abrir al público
+
+Mientras `ABIERTO` sea `false` en `frontend/js/pronto.js`, el dominio muestra la página de "Muy pronto". Para probar el sitio real, abre `https://sudominio.com/?vista-previa=1` (queda guardado en ese navegador; `?vista-previa=0` lo quita). El día del lanzamiento, cambia `ABIERTO` a `true` y vuelve a publicar el sitio.
+
+El informe de ejemplo de la landing está en `frontend/ejemplo/informe-de-ejemplo.pdf`. Si cambia la plantilla del informe, regéneralo con `npm run ejemplo:pdf` (en `backend/`).
+
 
 - [ ] Compra real de bajo valor, con factura si aplica.
 - [ ] Probar en un celular real: compra, consulta, vista previa y descarga.

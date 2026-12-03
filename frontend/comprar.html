@@ -2,6 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
+<script src="js/pronto.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Comprar informes · Carro Sin Rollos</title>
 <meta name="theme-color" content="#131516">
@@ -63,7 +64,10 @@
       <p class="notice mt" id="mejor" hidden><strong id="mejor-texto"></strong> <button type="button" class="link-btn" id="usar-mejor">Usar esta opción</button></p>
       <p class="field-error" id="error" role="alert" hidden></p>
       <button type="button" class="btn-cta btn-block mt" id="pagar"><span>Pagar</span></button>
-      <p class="field-hint center">El pago se hace en la pasarela segura de Wompi: tarjeta, PSE, Nequi y otros medios.</p>
+      <ul class="medios-pago mt" aria-label="Medios de pago">
+        <li>Tarjeta débito o crédito</li><li>PSE</li><li>Nequi</li><li>Bancolombia</li>
+      </ul>
+      <p class="field-hint center">Pago seguro con Wompi, de Grupo Bancolombia. El pago se abre en una ventana dentro de esta página.</p>
     </section>
     <section class="card">
       <h2 class="card-title">Precios por cantidad</h2>

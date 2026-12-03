@@ -211,4 +211,20 @@ describe.skipIf(!HAY_SUPABASE)('integración con Supabase', () => {
     expect(r.filter((x) => x === 'aprobada')).toHaveLength(1);
     expect((await cuentas.saldos(c.id)).full).toBe(4);
   });
+
+  it('anular una compra aprobada descuenta el saldo una vez y no se vuelve a aprobar', async () => {
+    const c = await crearUsuario();
+    const compra = await request(app).post('/api/compras').set(auth(c.token)).send({ tipo: 'vin', cantidad: 3 });
+    const ref = compra.body.widget.reference;
+    const monto = compra.body.widget.amountInCents;
+    expect(await cuentas.anularCompra(ref, `T-${ref}`)).toBe('no_aprobada');
+    expect(await cuentas.aprobarCompra(ref, `T-${ref}`, monto, 'CARD')).toBe('aprobada');
+    expect(await cuentas.anularCompra(ref, 'OTRA')).toBe('otra_transaccion');
+    const r = await Promise.all(Array.from({ length: 3 }, () => cuentas.anularCompra(ref, `T-${ref}`)));
+    expect(r.filter((x) => x === 'anulada')).toHaveLength(1);
+    expect(r.filter((x) => x === 'ya_anulada')).toHaveLength(2);
+    expect(await cuentas.aprobarCompra(ref, `T-${ref}`, monto, 'CARD')).toBe('anulada');
+    expect((await cuentas.saldos(c.id)).vin).toBe(0);
+    expect((await cuentas.obtenerCompraPorReferencia(ref))?.estado).toBe('anulada');
+  });
 });

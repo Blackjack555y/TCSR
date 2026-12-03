@@ -2,6 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
+<script src="js/pronto.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Nueva consulta · Carro Sin Rollos</title>
 <meta name="theme-color" content="#131516">
@@ -57,6 +58,11 @@
           <div class="field"><label for="doc-number">Documento del propietario</label><input id="doc-number" autocomplete="off" inputmode="numeric" maxlength="15" aria-describedby="a-doc e-doc"></div>
         </div>
         <p class="field-hint" id="a-doc">El RUNT exige el documento del propietario actual. Pídeselo al vendedor: si no coincide, te lo diremos y no se descuenta de tu saldo.</p>
+        <details class="ayuda">
+          <summary>¿Cómo pedirle la cédula al vendedor?</summary>
+          <p>Explícale que la necesitas para consultar las multas y los impuestos a su nombre: para hacer el traspaso, ambos deben estar a paz y salvo.</p>
+          <p>Su número no aparece en el informe y no lo guardamos en texto legible. Si prefiere no darlo, el informe Por VIN revisa casi todo lo demás sin pedirlo.</p>
+        </details>
         <p class="field-error" id="e-doc" role="alert" hidden></p>
       </div>
       <!-- PENDIENTE DE VALIDACIÓN LEGAL: finalidad, consulta de datos de un tercero y retención. -->

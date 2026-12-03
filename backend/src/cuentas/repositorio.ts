@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import type { TipoInforme } from '../dominio/tipos.js';
 
-export type EstadoCompra = 'pendiente' | 'aprobada' | 'rechazada';
+export type EstadoCompra = 'pendiente' | 'aprobada' | 'rechazada' | 'anulada';
 
 export interface Compra {
   id: string;
@@ -17,7 +17,10 @@ export interface Compra {
   transaccionId?: string | null;
 }
 
-export type ResultadoAprobacion = 'aprobada' | 'ya_aprobada' | 'no_existe' | 'monto_no_coincide';
+export type ResultadoAprobacion = 'aprobada' | 'ya_aprobada' | 'anulada' | 'no_existe' | 'monto_no_coincide';
+
+/** `anulada_parcial`: el cliente ya había gastado parte del saldo de esa compra. */
+export type ResultadoAnulacion = 'anulada' | 'anulada_parcial' | 'ya_anulada' | 'no_aprobada' | 'otra_transaccion' | 'no_existe';
 
 export type Saldos = Record<TipoInforme, number>;
 
@@ -30,6 +33,8 @@ export interface RepositorioCuentas {
   listarCompras(usuarioId: string, limite: number): Promise<Compra[]>;
   aprobarCompra(referencia: string, transaccionId: string, montoCentavos: number, medioPago: string | null): Promise<ResultadoAprobacion>;
   rechazarCompra(referencia: string, transaccionId: string): Promise<void>;
+  /** Anula una compra aprobada y descuenta lo que quede de su saldo, una sola vez. */
+  anularCompra(referencia: string, transaccionId: string): Promise<ResultadoAnulacion>;
   /** Asocia la transacción de Wompi a una compra pendiente (ya verificada contra Wompi). */
   registrarTransaccion(compraId: string, transaccionId: string): Promise<void>;
   /** Compras pendientes con transacción conocida, creadas entre `desde` y `hasta`. */
@@ -81,6 +86,7 @@ export class CuentasMemoria implements RepositorioCuentas {
     const c = [...this.compras.values()].find((x) => x.referencia === referencia);
     if (!c) return 'no_existe';
     if (c.estado === 'aprobada') return 'ya_aprobada';
+    if (c.estado === 'anulada') return 'anulada';
     if (montoCentavos !== c.total * 100) return 'monto_no_coincide';
     c.estado = 'aprobada';
     c.transaccionId = transaccionId;
@@ -92,6 +98,19 @@ export class CuentasMemoria implements RepositorioCuentas {
   async rechazarCompra(referencia: string) {
     const c = [...this.compras.values()].find((x) => x.referencia === referencia);
     if (c?.estado === 'pendiente') c.estado = 'rechazada';
+  }
+
+  async anularCompra(referencia: string, transaccionId: string): Promise<ResultadoAnulacion> {
+    const c = [...this.compras.values()].find((x) => x.referencia === referencia);
+    if (!c) return 'no_existe';
+    if (c.estado === 'anulada') return 'ya_anulada';
+    if (c.estado !== 'aprobada') return 'no_aprobada';
+    if (c.transaccionId !== transaccionId) return 'otra_transaccion';
+    const k = this.clave(c.usuarioId, c.tipo);
+    const descuento = Math.min(c.cantidad, this.saldo.get(k) ?? 0);
+    this.saldo.set(k, (this.saldo.get(k) ?? 0) - descuento);
+    c.estado = 'anulada';
+    return descuento < c.cantidad ? 'anulada_parcial' : 'anulada';
   }
 
   async registrarTransaccion(compraId: string, transaccionId: string) {

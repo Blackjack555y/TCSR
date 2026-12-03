@@ -6,7 +6,7 @@ const u = await requerirSesion();
 await iniciarPagina();
 $('#correo').textContent = u.email;
 
-const ESTADOS = { pendiente: ['pending', 'Pendiente'], aprobada: ['ok', 'Aprobada'], rechazada: ['alert', 'Rechazada'] };
+const ESTADOS = { pendiente: ['pending', 'Pendiente'], aprobada: ['ok', 'Aprobada'], rechazada: ['alert', 'Rechazada'], anulada: ['alert', 'Anulada'] };
 
 try {
   const p = await leerPerfil();
