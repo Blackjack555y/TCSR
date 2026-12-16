@@ -220,6 +220,8 @@ export interface Informe {
   versiones: { reglas: string; plantilla: string };
   generadoEn: string;
   venceEn: string;
+  /** Correo de quien pidió el informe: queda impreso para desalentar la reventa. */
+  solicitadoPor?: string | null;
   vehiculo: {
     placa: string;
     descripcion: string;

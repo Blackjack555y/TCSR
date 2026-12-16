@@ -1,5 +1,6 @@
 import type { EstadoConsulta, Hallazgo, Informe, Nivel, NivelGeneral, TipoInforme, Verificacion, Vigencia } from '../dominio/tipos.js';
-import { fechaCorta, hoyColombia } from '../reglas/fechas.js';
+import { fechaCorta, hoyColombia, sumarDias } from '../reglas/fechas.js';
+import { analizarVigencias } from '../reglas/vigencias.js';
 import { cssFuentes, logosDataUri } from './assets.js';
 import { estilos } from './estilos.js';
 
@@ -14,6 +15,10 @@ const ICONOS = {
   ok: '<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>',
   revision: '<circle cx="12" cy="12" r="10"/><path d="M12 7v6"/><path d="M12 17h.01"/>',
   na: '<circle cx="12" cy="12" r="10"/><path d="M8 12h8"/>',
+  buscar: '<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>',
+  info: '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>',
+  hacer: '<path d="M5 12h14"/><path d="m13 6 6 6-6 6"/>',
+  traspaso: '<path d="M7 7h11l-3-3"/><path d="M17 17H6l3 3"/>',
   alerta: '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>'
 };
 const icono = (k: keyof typeof ICONOS) =>
@@ -50,17 +55,60 @@ const estado = (n: Nivel) => {
 const fechaHora = (iso: string) =>
   new Intl.DateTimeFormat('es-CO', { timeZone: 'America/Bogota', dateStyle: 'long', timeStyle: 'short' }).format(new Date(iso));
 
+const fechaCompacta = (iso: string) =>
+  new Intl.DateTimeFormat('es-CO', { timeZone: 'America/Bogota', dateStyle: 'short', timeStyle: 'short' }).format(new Date(iso));
+
 const fechaLarga = (iso: string) =>
   new Intl.DateTimeFormat('es-CO', { timeZone: 'America/Bogota', dateStyle: 'long' }).format(new Date(iso));
 
 // ---------------------------------------------------------------------------
 
+/** Datos que solo informan (no se verifican): se muestran con una etiqueta neutra. */
+const INFORMATIVAS = new Set<Verificacion['id']>(['avaluo']);
+const esInformativa = (v: Verificacion) => INFORMATIVAS.has(v.id) && v.nivel === 'sin_hallazgos';
+
 function chip(v: Verificacion): string {
   const detalle = v.nivel === 'no_disponible' ? v.valor ?? MOTIVO_NO_DISPONIBLE[v.consulta] : v.valor;
-  return `<li class="chip">
+  const info = esInformativa(v);
+  const e = ESTADO[v.nivel];
+  return `<li class="chip ${info ? 'info' : e.clase}">
+    <span class="chip-ico">${icono(info ? 'info' : e.icono)}</span>
     <div class="chip-text"><span class="chip-name">${esc(v.nombre)}</span>${detalle ? `<span class="chip-detail">${esc(detalle)}</span>` : ''}</div>
-    ${estado(v.nivel)}
+    ${info ? `<span class="state info">${icono('info')}Informativo</span>` : estado(v.nivel)}
   </li>`;
+}
+
+const LEYENDA: [Nivel, string][] = [
+  ['sin_hallazgos', 'La fuente no mostró problemas'],
+  ['revision', 'Verifícalo antes de pagar'],
+  ['alerta', 'Resuélvelo antes de seguir'],
+  ['no_disponible', 'No tuvimos acceso al dato']
+];
+
+function leyenda(vs: Verificacion[]): string {
+  return `<ul class="legend">${LEYENDA.map(([n, txt]) => {
+    const total = vs.filter((v) => v.nivel === n && !esInformativa(v)).length;
+    const e = ESTADO[n];
+    return `<li class="legend-item ${e.clase}"><span class="legend-num">${total}</span><span class="legend-text"><strong>${e.texto}</strong><span>${txt}</span></span></li>`;
+  }).join('')}</ul>`;
+}
+
+function tarjetaVehiculo(inf: Informe): string {
+  const dato = (etiqueta: string) => inf.vehiculo.ficha.find((f) => f.etiqueta === etiqueta)?.valor;
+  const marca = [dato('Marca'), dato('Línea')].filter((x) => x && x !== '—').join(' ');
+  if (!marca) return `<section class="vehicle"><span class="vehicle-desc">${esc(inf.vehiculo.descripcion)}</span></section>`;
+  const avaluo = inf.verificaciones.find((v) => v.id === 'avaluo' && v.nivel === 'sin_hallazgos');
+  const datos: [string, string | null | undefined][] = [
+    ['Modelo', dato('Modelo')], ['Clase', dato('Clase')], ['Color', dato('Color')], ['Servicio', dato('Servicio')]
+  ];
+  return `<section class="vehicle-card">
+    <div class="vc-main">
+      <span class="vc-kicker">Vehículo</span>
+      <span class="vc-name">${esc(marca)}</span>
+      <dl class="vc-data">${datos.filter(([, v]) => v && v !== '—').map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
+    </div>
+    ${avaluo?.valor ? `<div class="vc-price"><span class="vc-kicker">Valor de referencia</span><span class="vc-price-num">${esc(avaluo.valor.replace(/\s*\(.*\)\s*$/, ''))}</span><span class="vc-price-src">${esc(avaluo.fuente)} · aproximado</span></div>` : ''}
+  </section>`;
 }
 
 function hallazgo(h: Hallazgo, i: number): string {
@@ -72,22 +120,26 @@ function hallazgo(h: Hallazgo, i: number): string {
     </header>
     <h3>${esc(h.titulo)}</h3>
     <dl>
-      <div><dt>Qué encontramos</dt><dd>${esc(h.queEncontramos)}</dd></div>
-      <div><dt>Qué significa</dt><dd>${esc(h.queSignifica)}</dd></div>
-      <div><dt>Qué hacer</dt><dd>${esc(h.queHacer)}</dd></div>
+      <div><dt>${icono('buscar')}Qué encontramos</dt><dd>${esc(h.queEncontramos)}</dd></div>
+      <div><dt>${icono('info')}Qué significa</dt><dd>${esc(h.queSignifica)}</dd></div>
+      <div class="todo"><dt>${icono('hacer')}Qué hacer</dt><dd>${esc(h.queHacer)}</dd></div>
     </dl>
     <p class="finding-source">Fuente: ${esc(h.fuente)} · Consultado el ${consultado}</p>
   </article>`;
 }
 
-function tablaVigencias(titulo: string, filas: Vigencia[], hoy: string, columnaEntidad: string): string {
+function tablaVigencias(titulo: string, filas: Vigencia[], hoy: string, columnaEntidad: string, sinQue: string): string {
+  const huecos = analizarVigencias(filas, hoy).huecos;
   if (filas.length === 0) return `<h3 class="ev-title">${titulo}</h3><p class="muted">Sin registros en la fuente.</p>`;
   return `<h3 class="ev-title">${titulo}</h3>
   <table>
     <thead><tr><th>Desde</th><th>Hasta</th><th>${columnaEntidad}</th><th>Estado</th></tr></thead>
     <tbody>${filas.map((f) => {
       const vigente = !!f.desde && !!f.hasta && f.desde <= hoy && hoy <= f.hasta;
-      return `<tr><td>${fechaCorta(f.desde)}</td><td>${fechaCorta(f.hasta)}</td><td>${esc(f.entidad ?? '—')}</td><td>${vigente ? '<strong class="t-ok">Vigente</strong>' : 'No vigente'}</td></tr>`;
+      // Hueco que empieza al vencer este registro: va encima, porque las filas van de la más reciente a la más antigua.
+      const hueco = f.hasta ? huecos.find((h) => h.desde === sumarDias(f.hasta!, 1)) : undefined;
+      const filaHueco = hueco ? `<tr class="gap"><td>${fechaCorta(hueco.desde)}</td><td>${fechaCorta(hueco.hasta)}</td><td colspan="2">${icono('revision')}Sin ${sinQue}: ${hueco.dias} días</td></tr>` : '';
+      return `${filaHueco}<tr><td>${fechaCorta(f.desde)}</td><td>${fechaCorta(f.hasta)}</td><td>${esc(f.entidad ?? '—')}</td><td>${vigente ? '<strong class="t-ok">Vigente</strong>' : 'No vigente'}</td></tr>`;
     }).join('')}</tbody>
   </table>`;
 }
@@ -128,16 +180,16 @@ ${estilos({ placa: inf.vehiculo.placa || NOMBRE_INFORME[inf.tipo], codigo: inf.c
 
 <header class="top">
   <div class="brand"><img class="brand-icon" src="${logos.icono}" alt=""><img class="brand-name" src="${logos.nombre}" alt="Carro Sin Rollos"></div>
-  <div class="top-meta">
-    <span class="doc-type">${NOMBRE_INFORME[inf.tipo]}</span>
-    <span>${esc(consultaFecha)}</span>
-  </div>
+  ${inf.vehiculo.placa ? `<div class="plate"><span class="plate-num">${esc(inf.vehiculo.placa)}</span><span class="plate-pais">COLOMBIA</span></div>` : ''}
+  <dl class="top-meta">
+    <div><dt>Tipo de informe</dt><dd class="doc-type">${NOMBRE_INFORME[inf.tipo]}</dd></div>
+    <div><dt>Informe Nº</dt><dd>${esc(inf.codigoVerificacion)}</dd></div>
+    ${inf.solicitadoPor ? `<div><dt>Solicitado por</dt><dd class="correo">${esc(inf.solicitadoPor)}</dd></div>` : ''}
+    <div><dt>Fecha</dt><dd>${esc(fechaCompacta(inf.generadoEn))}</dd></div>
+  </dl>
 </header>
 
-<section class="vehicle">
-  ${inf.vehiculo.placa ? `<span class="plate">${esc(inf.vehiculo.placa)}</span>` : ''}
-  <span class="vehicle-desc">${esc(inf.vehiculo.descripcion)}</span>
-</section>
+${tarjetaVehiculo(inf)}
 
 ${inf.parcial ? `<p class="partial">${icono('na')}<span><strong>Informe parcial.</strong> Una o más fuentes no respondieron: esas verificaciones aparecen como "No disponible".</span></p>` : ''}
 
@@ -148,8 +200,14 @@ ${inf.parcial ? `<p class="partial">${icono('na')}<span><strong>Informe parcial.
   <p class="conclusion-desc">${esc(c.descripcion)}</p>
 </section>
 
+<section class="block steps-box keep">
+  <h2>Próximos pasos</h2>
+  <ol class="steps">${inf.proximosPasos.map((p, i) => `<li><span class="step-num">${i + 1}</span><span>${esc(p)}</span></li>`).join('')}</ol>
+</section>
+
 <section class="block">
-  <h2>Resumen de verificaciones</h2>
+  <h2>Resumen del vehículo</h2>
+  ${leyenda(inf.verificaciones)}
   <ul class="chips">${inf.verificaciones.map(chip).join('')}</ul>
   <p class="note">${icono('na')}<span><strong>No disponible</strong> significa que no tuvimos acceso a ese dato. No significa que no exista un problema.</span></p>
 </section>
@@ -158,11 +216,6 @@ ${inf.hallazgos.length > 0 ? `<section class="block">
   <h2>Hallazgos que requieren atención</h2>
   ${inf.hallazgos.map(hallazgo).join('')}
 </section>` : ''}
-
-<section class="block keep">
-  <h2>Próximos pasos</h2>
-  <ol class="steps">${inf.proximosPasos.map((p) => `<li>${esc(p)}</li>`).join('')}</ol>
-</section>
 
 <section class="block meaning keep">
   <h2>¿Qué significa este informe?</h2>
@@ -173,9 +226,9 @@ ${inf.hallazgos.length > 0 ? `<section class="block">
   <h2>Evidencia y datos consultados</h2>
   <h3 class="ev-title">Ficha del vehículo (RUNT)</h3>
   <table class="ficha"><tbody>${inf.vehiculo.ficha.map((f) => `<tr><th>${esc(f.etiqueta)}</th><td>${esc(f.valor)}</td></tr>`).join('')}</tbody></table>
-  ${inf.tipo === 'basico' ? '' : tablaVigencias('Historial de SOAT', inf.evidencia.soat, hoy, 'Aseguradora')}
-  ${inf.tipo === 'basico' ? '' : tablaVigencias('Historial de revisión técnico-mecánica', inf.evidencia.rtm, hoy, 'CDA')}
-  ${inf.evidencia.traspasos.length > 0 ? `<h3 class="ev-title">Traspasos registrados</h3><p class="muted">${inf.evidencia.traspasos.map(fechaCorta).join(' · ')}</p>` : ''}
+  ${inf.tipo === 'basico' ? '' : tablaVigencias('Historial de SOAT', inf.evidencia.soat, hoy, 'Aseguradora', 'SOAT')}
+  ${inf.tipo === 'basico' ? '' : tablaVigencias('Historial de revisión técnico-mecánica', inf.evidencia.rtm, hoy, 'CDA', 'revisión')}
+  ${inf.evidencia.traspasos.length > 0 ? `<h3 class="ev-title">Traspasos registrados</h3><ul class="transfers">${inf.evidencia.traspasos.map((t) => `<li>${icono('traspaso')}<span>Traspaso del <strong>${fechaCorta(t)}</strong></span></li>`).join('')}</ul>` : ''}
   ${inf.evidencia.siniestros.length > 0 ? tabla('Reclamaciones a aseguradoras', ['Fecha', 'Amparo', 'Severidad'], inf.evidencia.siniestros.map((r) => [fechaCorta(r.fecha), r.amparo ?? '—', r.severidad ?? '—'])) : ''}
   ${(inf.evidencia.accidentes ?? []).length > 0 ? tabla('Accidentes en Bogotá', ['Fecha', 'Gravedad'], inf.evidencia.accidentes.map((r) => [fechaCorta(r.fecha), r.gravedad ?? '—'])) : ''}
   ${inf.evidencia.hurto.length > 0 ? tabla('Registros judiciales de la placa', ['Fecha', 'Categoría', 'Estado'], inf.evidencia.hurto.map((r) => [fechaCorta(r.fecha), r.categoria ?? '—', r.estado ?? '—'])) : ''}

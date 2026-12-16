@@ -3,11 +3,12 @@ import type { Conclusion, DatosConsulta, FilaEvidencia, Hallazgo, Informe, TipoI
 import { evaluar, VERSION_REGLAS } from '../reglas/index.js';
 import { fechaCorta, hoyColombia, sumarDias } from '../reglas/fechas.js';
 
-export const VERSION_PLANTILLA = '2026.11.1';
+export const VERSION_PLANTILLA = '2026.12.2';
 
 export interface OpcionesInforme {
   ahora?: Date;
   diasVigencia: number;
+  solicitadoPor?: string | null;
 }
 
 /** Código corto para verificar un informe impreso: CSR-XXXX-XXXX (sin caracteres ambiguos). */
@@ -35,6 +36,7 @@ export function armarInforme(datos: DatosConsulta, op: OpcionesInforme): Informe
     parcial: verificaciones.some((v) => v.consulta === 'error'),
     versiones: { reglas: VERSION_REGLAS, plantilla: VERSION_PLANTILLA },
     generadoEn: ahora.toISOString(),
+    solicitadoPor: op.solicitadoPor ?? null,
     // Fin del día N en Colombia, guardado en UTC para poder comparar fechas.
     venceEn: new Date(`${sumarDias(hoy, op.diasVigencia)}T23:59:59-05:00`).toISOString(),
     vehiculo: {

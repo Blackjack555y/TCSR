@@ -31,6 +31,8 @@ export interface Dependencias {
 
 export interface NuevaConsulta {
   usuarioId: string;
+  /** Correo del usuario, para el encabezado del informe. */
+  correo?: string | null;
   entrada: EntradaInforme;
   consentimiento: { version: string };
   ip: string;
@@ -148,17 +150,17 @@ export class ServicioConsultas {
     }
 
     // El documento en claro solo vive en memoria durante el proceso.
-    const proceso = this.procesar(id, usuarioId, e).finally(() => this.enCurso.delete(id));
+    const proceso = this.procesar(id, usuarioId, e, n.correo ?? null).finally(() => this.enCurso.delete(id));
     this.enCurso.set(id, proceso);
     return { consulta, reutilizada: false };
   }
 
-  private async procesar(id: string, usuarioId: string, entrada: EntradaInforme): Promise<void> {
+  private async procesar(id: string, usuarioId: string, entrada: EntradaInforme, correo: string | null): Promise<void> {
     const inicio = performance.now();
     try {
       const { datos, creditos } = await obtenerDatosConCreditos(this.d.fuente, entrada);
       this.sumarCreditos(creditos);
-      const informe = armarInforme(datos, { ahora: this.ahora(), diasVigencia: this.d.diasVigencia });
+      const informe = armarInforme(datos, { ahora: this.ahora(), diasVigencia: this.d.diasVigencia, solicitadoPor: correo });
       await this.d.repo.actualizar(id, { estado: 'generando_pdf', informe, placa: datos.placa, parcial: informe.parcial, creditosEstimados: creditos });
 
       const pdf = await this.d.pdf.renderizar(renderInformeHtml(informe));
