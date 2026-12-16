@@ -22,6 +22,6 @@ export const CONFIG = LOCAL
     };
 
 /** Versión del aviso de privacidad. Cada cambio de texto debe subirla: queda guardada en cada consulta. */
-export const AVISO_VERSION = '2026-11';
+export const AVISO_VERSION = '2026-12';
 
 export const MODO_DESARROLLO = !CONFIG.SUPABASE_URL;

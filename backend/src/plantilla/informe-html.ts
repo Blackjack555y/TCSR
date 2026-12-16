@@ -50,6 +50,9 @@ const estado = (n: Nivel) => {
 const fechaHora = (iso: string) =>
   new Intl.DateTimeFormat('es-CO', { timeZone: 'America/Bogota', dateStyle: 'long', timeStyle: 'short' }).format(new Date(iso));
 
+const fechaCompacta = (iso: string) =>
+  new Intl.DateTimeFormat('es-CO', { timeZone: 'America/Bogota', dateStyle: 'short', timeStyle: 'short' }).format(new Date(iso));
+
 const fechaLarga = (iso: string) =>
   new Intl.DateTimeFormat('es-CO', { timeZone: 'America/Bogota', dateStyle: 'long' }).format(new Date(iso));
 
@@ -57,7 +60,9 @@ const fechaLarga = (iso: string) =>
 
 function chip(v: Verificacion): string {
   const detalle = v.nivel === 'no_disponible' ? v.valor ?? MOTIVO_NO_DISPONIBLE[v.consulta] : v.valor;
-  return `<li class="chip">
+  const e = ESTADO[v.nivel];
+  return `<li class="chip ${e.clase}">
+    <span class="chip-ico">${icono(e.icono)}</span>
     <div class="chip-text"><span class="chip-name">${esc(v.nombre)}</span>${detalle ? `<span class="chip-detail">${esc(detalle)}</span>` : ''}</div>
     ${estado(v.nivel)}
   </li>`;
@@ -128,14 +133,16 @@ ${estilos({ placa: inf.vehiculo.placa || NOMBRE_INFORME[inf.tipo], codigo: inf.c
 
 <header class="top">
   <div class="brand"><img class="brand-icon" src="${logos.icono}" alt=""><img class="brand-name" src="${logos.nombre}" alt="Carro Sin Rollos"></div>
-  <div class="top-meta">
-    <span class="doc-type">${NOMBRE_INFORME[inf.tipo]}</span>
-    <span>${esc(consultaFecha)}</span>
-  </div>
+  ${inf.vehiculo.placa ? `<div class="plate"><span class="plate-num">${esc(inf.vehiculo.placa)}</span><span class="plate-pais">COLOMBIA</span></div>` : ''}
+  <dl class="top-meta">
+    <div><dt>Tipo de informe</dt><dd class="doc-type">${NOMBRE_INFORME[inf.tipo]}</dd></div>
+    <div><dt>Informe Nº</dt><dd>${esc(inf.codigoVerificacion)}</dd></div>
+    ${inf.solicitadoPor ? `<div><dt>Solicitado por</dt><dd class="correo">${esc(inf.solicitadoPor)}</dd></div>` : ''}
+    <div><dt>Fecha</dt><dd>${esc(fechaCompacta(inf.generadoEn))}</dd></div>
+  </dl>
 </header>
 
 <section class="vehicle">
-  ${inf.vehiculo.placa ? `<span class="plate">${esc(inf.vehiculo.placa)}</span>` : ''}
   <span class="vehicle-desc">${esc(inf.vehiculo.descripcion)}</span>
 </section>
 
@@ -148,8 +155,13 @@ ${inf.parcial ? `<p class="partial">${icono('na')}<span><strong>Informe parcial.
   <p class="conclusion-desc">${esc(c.descripcion)}</p>
 </section>
 
+<section class="block steps-box keep">
+  <h2>Próximos pasos</h2>
+  <ol class="steps">${inf.proximosPasos.map((p, i) => `<li><span class="step-num">${i + 1}</span><span>${esc(p)}</span></li>`).join('')}</ol>
+</section>
+
 <section class="block">
-  <h2>Resumen de verificaciones</h2>
+  <h2>Resumen del vehículo</h2>
   <ul class="chips">${inf.verificaciones.map(chip).join('')}</ul>
   <p class="note">${icono('na')}<span><strong>No disponible</strong> significa que no tuvimos acceso a ese dato. No significa que no exista un problema.</span></p>
 </section>
@@ -158,11 +170,6 @@ ${inf.hallazgos.length > 0 ? `<section class="block">
   <h2>Hallazgos que requieren atención</h2>
   ${inf.hallazgos.map(hallazgo).join('')}
 </section>` : ''}
-
-<section class="block keep">
-  <h2>Próximos pasos</h2>
-  <ol class="steps">${inf.proximosPasos.map((p) => `<li>${esc(p)}</li>`).join('')}</ol>
-</section>
 
 <section class="block meaning keep">
   <h2>¿Qué significa este informe?</h2>

@@ -146,3 +146,11 @@ table.precios td.n, table.precios th.n { text-align: right; font-variant-numeric
 .ayuda { margin-top: 8px; font-size: 0.84rem; color: var(--text-2); }
 .ayuda summary { cursor: pointer; color: var(--green-1); width: fit-content; }
 .ayuda p { margin-top: 8px; }
+.legal h3 { font-size: 0.95rem; margin: 18px 0 6px; }
+.legal ul, .legal ol { padding-left: 22px; margin-bottom: 10px; }
+.legal a { color: var(--green-1); word-break: break-word; }
+.legal-meta { font-size: 0.85rem !important; }
+.tabla-legal { overflow-x: auto; margin: 8px 0 14px; }
+.tabla-legal table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+.tabla-legal th, .tabla-legal td { border: 1px solid var(--line); padding: 8px 10px; text-align: left; vertical-align: top; color: var(--text-2); }
+.tabla-legal th { color: var(--text-1); font-weight: 600; }

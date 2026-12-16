@@ -147,7 +147,7 @@ export function crearApp(op: OpcionesApp) {
 
     const { consentimiento, turnstileToken: _t, ...datos } = entrada.data;
     try {
-      const { consulta, reutilizada } = await servicio.crear({ usuarioId: usuarioDe(req).id, entrada: datos, consentimiento, ip });
+      const { consulta, reutilizada } = await servicio.crear({ usuarioId: usuarioDe(req).id, correo: usuarioDe(req).email, entrada: datos, consentimiento, ip });
       res.status(reutilizada ? 200 : 202).location(`/api/consultas/${consulta.id}`).json(vistaPublica(consulta));
     } catch (err) {
       if (err instanceof LimiteIntentosError) {

@@ -42,20 +42,30 @@ p { margin: 0; }
 .ico { width: 1.15em; height: 1.15em; flex-shrink: 0; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
 /* encabezado */
-.top { display: flex; justify-content: space-between; align-items: center; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
-.brand { display: flex; align-items: center; gap: 8px; }
-.brand-icon { height: 30px; }
-.brand-name { height: 12px; }
-.top-meta { display: flex; flex-direction: column; align-items: flex-end; color: var(--text-2); font-size: 8pt; }
-.doc-type { font-family: 'Sora', sans-serif; font-weight: 700; color: var(--text-1); font-size: 9pt; }
-
-.vehicle { display: flex; align-items: center; gap: 12px; margin: 16px 0 12px; }
-.plate {
-  background: var(--plate-yellow); color: var(--plate-ink);
-  border: 2px solid var(--plate-ink); border-radius: 6px;
-  font-family: 'Sora', sans-serif; font-weight: 800; font-size: 13pt; letter-spacing: .1em;
-  padding: 2px 12px;
+.top {
+  display: grid; grid-template-columns: auto auto 1fr; align-items: center; gap: 18px;
+  background: var(--bg-1); border: 1px solid var(--line); border-radius: var(--radius);
+  border-top: 3px solid var(--green-1); padding: 14px 16px;
 }
+.brand { display: flex; align-items: center; gap: 10px; }
+.brand-icon { height: 40px; }
+.brand-name { height: 11px; }
+.plate {
+  display: flex; flex-direction: column; align-items: center;
+  background: var(--plate-yellow); color: var(--plate-ink);
+  border: 2px solid var(--plate-ink); border-radius: 8px; box-shadow: inset 0 0 0 3px var(--plate-yellow), inset 0 0 0 4px var(--plate-ink);
+  padding: 5px 14px 3px; min-width: 132px;
+}
+.plate-num { font-family: 'Sora', sans-serif; font-weight: 800; font-size: 19pt; letter-spacing: .08em; line-height: 1.1; }
+.plate-pais { font-family: 'Sora', sans-serif; font-weight: 700; font-size: 6.5pt; letter-spacing: .25em; }
+.top-meta { margin: 0; display: grid; gap: 3px; justify-self: end; font-size: 7.5pt; }
+.top-meta div { display: grid; grid-template-columns: auto auto; gap: 8px; justify-content: end; }
+.top-meta dt { color: var(--text-2); text-align: right; }
+.top-meta dd { margin: 0; color: var(--text-1); font-weight: 600; text-align: right; white-space: nowrap; }
+.top-meta dd.correo { white-space: normal; overflow-wrap: anywhere; max-width: 230px; }
+.doc-type { font-family: 'Sora', sans-serif; font-weight: 700; }
+
+.vehicle { display: flex; align-items: center; gap: 12px; margin: 12px 0 12px; }
 .vehicle-desc { color: var(--text-2); font-size: 10pt; }
 
 .partial { display: flex; gap: 6px; align-items: flex-start; background: var(--na-bg); border: 1px dashed var(--na); border-radius: 10px; color: var(--text-2); font-size: 8.5pt; padding: 8px 10px; margin-bottom: 10px; }
@@ -83,11 +93,18 @@ p { margin: 0; }
 
 .chips { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 .chip {
-  display: flex; justify-content: space-between; align-items: center; gap: 8px;
-  background: var(--bg-1); border: 1px solid var(--line); border-radius: 10px;
+  display: flex; align-items: center; gap: 8px;
+  background: var(--bg-1); border: 1px solid var(--line); border-left: 3px solid var(--c, var(--line)); border-radius: 10px;
   padding: 8px 10px; break-inside: avoid;
 }
-.chip-text { display: flex; flex-direction: column; min-width: 0; }
+.chip.ok { --c: var(--ok); background: linear-gradient(90deg, var(--ok-bg), var(--bg-1) 70%); }
+.chip.pending { --c: var(--pending); background: linear-gradient(90deg, var(--pending-bg), var(--bg-1) 70%); }
+.chip.na { --c: var(--na); background: linear-gradient(90deg, var(--na-bg), var(--bg-1) 70%); }
+.chip.alert { --c: var(--alert); background: linear-gradient(90deg, var(--alert-bg), var(--bg-1) 70%); }
+.chip-ico { display: flex; color: var(--c); }
+.chip-ico .ico { width: 15px; height: 15px; }
+.chip.alert .chip-ico { color: var(--alert-text); } .chip.na .chip-ico { color: var(--na-text); }
+.chip-text { display: flex; flex-direction: column; min-width: 0; flex: 1; }
 .chip-name { font-weight: 600; }
 .chip-detail { color: var(--text-2); font-size: 8pt; }
 
@@ -120,8 +137,11 @@ p { margin: 0; }
 .finding dd { margin: 0; color: var(--text-2); }
 .finding-source { color: var(--text-2); font-size: 7.5pt; margin-top: 8px; padding-top: 6px; border-top: 1px solid var(--line); }
 
-.steps { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
-.steps li::marker { color: var(--green-1); font-family: 'Sora', sans-serif; font-weight: 700; }
+.steps-box { background: var(--pending-bg); border: 1px solid rgba(240,168,60,.55); border-radius: var(--radius); padding: 12px 16px; }
+.steps-box h2 { color: var(--orange); font-size: 9pt; text-transform: uppercase; letter-spacing: .06em; margin-bottom: 8px; }
+.steps { margin: 0; padding: 0; list-style: none; display: grid; gap: 5px; }
+.steps li { display: flex; gap: 8px; align-items: flex-start; }
+.step-num { flex-shrink: 0; width: 16px; height: 16px; border-radius: 4px; background: var(--orange); color: var(--on-orange, #1a1206); font: 700 8pt/16px 'Sora', sans-serif; text-align: center; margin-top: 1px; }
 
 /* ¿Qué significa este informe? — destacado */
 .meaning {
