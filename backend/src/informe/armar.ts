@@ -3,7 +3,7 @@ import type { Conclusion, DatosConsulta, FilaEvidencia, Hallazgo, Informe, TipoI
 import { evaluar, VERSION_REGLAS } from '../reglas/index.js';
 import { fechaCorta, hoyColombia, sumarDias } from '../reglas/fechas.js';
 
-export const VERSION_PLANTILLA = '2026.12.1';
+export const VERSION_PLANTILLA = '2026.12.2';
 
 export interface OpcionesInforme {
   ahora?: Date;
