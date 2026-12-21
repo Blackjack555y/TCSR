@@ -6,3 +6,6 @@ Informe-*.pdf
 /*.docx
 /09-guia-de-estudio.md
 /11-roadmap-sustentacion.md
+
+# Respuestas reales de PlacApi guardadas por scripts/informe-real.ts
+/backend/.cache-placapi/
