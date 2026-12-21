@@ -49,13 +49,17 @@ describe('normalización', () => {
 });
 
 describe('vigencias', () => {
-  it('detecta huecos de más de 30 días y no los menores', () => {
+  it('detecta huecos de 7 días o más y no los menores', () => {
     const a = analizarVigencias([
-      { desde: '2020-01-01', hasta: '2020-12-31', entidad: null, estadoFuente: null },
-      { desde: '2021-01-20', hasta: '2021-12-31', entidad: null, estadoFuente: null }, // 19 días: no
+      { desde: '2019-01-01', hasta: '2019-12-31', entidad: null, estadoFuente: null },
+      { desde: '2020-01-07', hasta: '2020-12-31', entidad: null, estadoFuente: null }, // 6 días: no
+      { desde: '2021-01-08', hasta: '2021-12-31', entidad: null, estadoFuente: null }, // 7 días: sí
       { desde: '2023-01-01', hasta: '2023-12-31', entidad: null, estadoFuente: null }  // 365 días: sí
     ], '2023-06-01');
-    expect(a.huecos).toEqual([{ desde: '2022-01-01', hasta: '2022-12-31', dias: 365 }]);
+    expect(a.huecos).toEqual([
+      { desde: '2021-01-01', hasta: '2021-01-07', dias: 7 },
+      { desde: '2022-01-01', hasta: '2022-12-31', dias: 365 }
+    ]);
     expect(a.actual?.desde).toBe('2023-01-01');
     expect(a.diasParaVencer).toBe(213);
   });
@@ -66,8 +70,8 @@ describe('informe de la moto de ejemplo', () => {
   const ver = (id: string) => informe.verificaciones.find((v) => v.id === id);
 
   it('SOAT y RTM requieren revisión: vencen pronto y tienen huecos de casi 3 años', () => {
-    expect(ver('soat')).toMatchObject({ nivel: 'revision', valor: 'Vigente hasta el 03/11/2026 (vence en 26 días)' });
-    expect(ver('rtm')).toMatchObject({ nivel: 'revision', valor: 'Vigente hasta el 07/11/2026 (vence en 30 días)' });
+    expect(ver('soat')).toMatchObject({ nivel: 'revision', valor: 'Vigente hasta el 03/11/2026 (vence en 26 días) · 2 periodos sin SOAT en el historial' });
+    expect(ver('rtm')).toMatchObject({ nivel: 'revision', valor: 'Vigente hasta el 07/11/2026 (vence en 30 días) · 2 periodos sin revisión en el historial' });
 
     const titulos = informe.hallazgos.map((h) => h.titulo);
     expect(titulos).toContain('El SOAT vence en 26 días');

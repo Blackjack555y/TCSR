@@ -1,8 +1,11 @@
 import type { Vigencia } from '../dominio/tipos.js';
 import { diasEntre, sumarDias } from './fechas.js';
 
-/** Un hueco de más de este número de días entre vigencias se reporta. */
-export const UMBRAL_HUECO_DIAS = 30;
+/**
+ * Un hueco de este número de días o más entre vigencias se reporta. Los más cortos suelen ser
+ * renovaciones hechas con unos días de retraso.
+ */
+export const UMBRAL_HUECO_DIAS = 7;
 /** Si la vigencia actual vence en este número de días o menos, requiere revisión. */
 export const UMBRAL_POR_VENCER_DIAS = 30;
 
@@ -40,7 +43,7 @@ export function analizarVigencias(vigencias: Vigencia[], hoy: string, desdeOblig
   for (const v of registros) {
     if (cubiertoHasta) {
       const dias = diasEntre(cubiertoHasta, v.desde) - 1;
-      if (dias > UMBRAL_HUECO_DIAS) {
+      if (dias >= UMBRAL_HUECO_DIAS) {
         const desde = sumarDias(cubiertoHasta, 1);
         if (!desdeObligacion || desde >= desdeObligacion) {
           huecos.push({ desde, hasta: sumarDias(v.desde, -1), dias });
