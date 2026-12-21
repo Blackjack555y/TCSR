@@ -24,7 +24,8 @@ describe('informe Full', () => {
     expect(ver('hurto')).toMatchObject({ nivel: 'sin_hallazgos' });
     // La fuente no trae el historial completo: gris, con el último traspaso que sí conoce.
     expect(ver('propietarios')).toMatchObject({ nivel: 'no_disponible', consulta: 'no_cubierta' });
-    expect(ver('propietarios')?.valor).toContain('Historial incompleto');
+    expect(ver('propietarios')?.valor).toMatch(/^Al menos \d+ propietarios? · historial incompleto en la fuente/);
+    expect(i.evidencia.siniestrosResumen).toEqual({ total: 0, mayor: 0, menor: 0 });
     expect(i.proximosPasos.join(' ')).toContain('certificado de tradición');
     expect(ver('antecedentes_propietario')).toMatchObject({ nivel: 'no_disponible' });
     expect(i.conclusion.nivel).toBe('atencion_prioritaria');

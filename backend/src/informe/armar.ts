@@ -1,9 +1,9 @@
 import { randomBytes, randomUUID } from 'node:crypto';
-import type { Conclusion, DatosConsulta, FilaEvidencia, Hallazgo, Informe, TipoInforme, Verificacion, VehiculoRunt } from '../dominio/tipos.js';
+import type { Conclusion, DatosConsulta, Siniestros, FilaEvidencia, Hallazgo, Informe, TipoInforme, Verificacion, VehiculoRunt } from '../dominio/tipos.js';
 import { evaluar, VERSION_REGLAS } from '../reglas/index.js';
 import { fechaCorta, hoyColombia, sumarDias } from '../reglas/fechas.js';
 
-export const VERSION_PLANTILLA = '2026.12.2';
+export const VERSION_PLANTILLA = '2026.12.3';
 
 export interface OpcionesInforme {
   ahora?: Date;
@@ -53,7 +53,9 @@ export function armarInforme(datos: DatosConsulta, op: OpcionesInforme): Informe
       soat: porFecha(vehiculo?.soat ?? []),
       rtm: porFecha(vehiculo?.rtm ?? []),
       traspasos: datos.historial.estado === 'ok' ? datos.historial.datos.traspasos : [],
+      propietarios: datos.historial.estado === 'ok' ? datos.historial.datos.propietarios : null,
       siniestros: datos.siniestros.estado === 'ok' ? datos.siniestros.datos.registros : [],
+      siniestrosResumen: datos.siniestros.estado === 'ok' ? resumirSiniestros(datos.siniestros.datos) : null,
       accidentes: datos.accidentes.estado === 'ok' ? datos.accidentes.datos.registros : [],
       hurto: datos.hurto.estado === 'ok' ? datos.hurto.datos.registros : []
     }
@@ -168,6 +170,11 @@ function ficha(v: VehiculoRunt): FilaEvidencia[] {
     ['Número de chasis', v.numeroChasis]
   ];
   return filas.map(([etiqueta, valor]) => ({ etiqueta, valor: valor == null || valor === '' ? '—' : String(valor) }));
+}
+
+function resumirSiniestros(s: Siniestros) {
+  const de = (sev: string) => s.registros.filter((r) => r.severidad?.toLowerCase() === sev).length;
+  return { total: s.total, mayor: de('mayor'), menor: de('menor') };
 }
 
 const capital = (s: string) => s.toLowerCase().replace(/(^|\s)\p{L}/gu, (m) => m.toUpperCase());
