@@ -3,7 +3,7 @@ import type { Conclusion, DatosConsulta, Siniestros, FilaEvidencia, Hallazgo, In
 import { evaluar, VERSION_REGLAS } from '../reglas/index.js';
 import { fechaCorta, hoyColombia, sumarDias } from '../reglas/fechas.js';
 
-export const VERSION_PLANTILLA = '2026.12.3';
+export const VERSION_PLANTILLA = '2026.12.4';
 
 export interface OpcionesInforme {
   ahora?: Date;
@@ -26,7 +26,8 @@ export function armarInforme(datos: DatosConsulta, op: OpcionesInforme): Informe
   const vehiculo = datos.vehiculo.estado === 'ok' ? datos.vehiculo.datos : null;
 
   // Alertas primero, después lo que requiere revisión.
-  const ordenados = [...hallazgos].sort((a, b) => (a.nivel === b.nivel ? 0 : a.nivel === 'alerta' ? -1 : 1));
+  const ordenados = [...hallazgos].sort((a, b) =>
+    a.nivel !== b.nivel ? (a.nivel === 'alerta' ? -1 : 1) : PRIORIDAD.indexOf(a.verificacion) - PRIORIDAD.indexOf(b.verificacion));
   const porFecha = <T extends { desde: string | null }>(l: T[]) => [...l].sort((a, b) => (b.desde ?? '').localeCompare(a.desde ?? ''));
 
   return {
@@ -48,7 +49,7 @@ export function armarInforme(datos: DatosConsulta, op: OpcionesInforme): Informe
     verificaciones,
     hallazgos: ordenados,
     proximosPasos: proximosPasos(ordenados, verificaciones),
-    metodologia: metodologia(hoy, datos.tipo),
+    metodologia: metodologia(hoy, datos.tipo, verificaciones),
     evidencia: {
       soat: porFecha(vehiculo?.soat ?? []),
       rtm: porFecha(vehiculo?.rtm ?? []),
@@ -132,9 +133,26 @@ function proximosPasos(hallazgos: Hallazgo[], verificaciones: Verificacion[]): s
   return [...pasos];
 }
 
-function metodologia(hoy: string, tipo: TipoInforme): string[] {
+/**
+ * Orden de los hallazgos con el mismo nivel: primero lo que más afecta la compra.
+ * Un posible salvamento o un registro judicial pesan más que un hueco en el SOAT.
+ */
+const PRIORIDAD: Verificacion['id'][] = [
+  'hurto', 'siniestros', 'estado_matricula', 'regrabados', 'desintegracion', 'gravamenes', 'prendas', 'validacion_dian',
+  'accidentes', 'impuestos', 'multas', 'soat', 'rtm', 'propietarios', 'avaluo', 'antecedentes_propietario'
+];
+
+function metodologia(hoy: string, tipo: TipoInforme, verificaciones: Verificacion[]): string[] {
+  // El proveedor puede responder con datos guardados de consultas anteriores: se informa el rango real.
+  const fechas = verificaciones.map((v) => v.consultadoEn?.slice(0, 10)).filter((f): f is string => !!f).sort();
+  const desde = fechas[0] ?? hoy;
+  const hasta = fechas.at(-1) ?? hoy;
+  const cuando = desde === hasta
+    ? `consultadas el ${fechaCorta(desde)}`
+    : `consultadas entre el ${fechaCorta(desde)} y el ${fechaCorta(hasta)} (cada hallazgo indica la fecha de su fuente)`;
   const lineas = [
-    `Este informe reúne la información de las fuentes consultadas el ${fechaCorta(hoy)}. Los registros pueden cambiar después de esa fecha.`,
+    `Este informe reúne la información de las fuentes ${cuando}. Los registros pueden cambiar después.`,
+    'Los huecos de SOAT o de revisión técnico-mecánica se señalan cuando duran 7 días o más.',
     '"Sin hallazgos" significa que la fuente respondió y no encontramos información adversa. No es una certificación oficial ni garantiza que el traspaso se pueda realizar.',
     '"No disponible" significa que no tuvimos acceso a ese dato: no está incluido en este tipo de informe, la fuente no respondió o no publica esa información para este vehículo. No significa que no exista un problema.',
     'Carro Sin Rollos no es el RUNT ni una entidad del Estado. Consultamos registros públicos a través de proveedores de datos y organizamos la información para ayudarte a decidir.',

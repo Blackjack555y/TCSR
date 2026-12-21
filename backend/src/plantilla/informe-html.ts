@@ -100,7 +100,7 @@ function tarjetaVehiculo(inf: Informe): string {
   const avaluo = inf.verificaciones.find((v) => v.id === 'avaluo' && v.nivel === 'sin_hallazgos');
   const datos: [string, string | null | undefined][] = [
     ['Modelo', dato('Modelo')], ['Clase', dato('Clase')], ['Color', dato('Color')], ['Servicio', dato('Servicio')],
-    ['Propietarios', inf.evidencia.propietarios ? `al menos ${inf.evidencia.propietarios}` : null]
+    ['Propietarios', inf.evidencia.propietarios ? `al menos ${inf.evidencia.propietarios} (historial incompleto)` : null]
   ];
   return `<section class="vehicle-card">
     <div class="vc-main">
@@ -211,6 +211,7 @@ ${estilos({ placa: inf.vehiculo.placa || NOMBRE_INFORME[inf.tipo], codigo: inf.c
     <div><dt>Informe Nº</dt><dd>${esc(inf.codigoVerificacion)}</dd></div>
     ${inf.solicitadoPor ? `<div><dt>Solicitado por</dt><dd class="correo">${esc(inf.solicitadoPor)}</dd></div>` : ''}
     <div><dt>Fecha</dt><dd>${esc(fechaCompacta(inf.generadoEn))}</dd></div>
+    <div><dt>Disponible hasta</dt><dd>${esc(fechaCorta(hoyColombia(new Date(inf.venceEn))))}</dd></div>
   </dl>
 </header>
 

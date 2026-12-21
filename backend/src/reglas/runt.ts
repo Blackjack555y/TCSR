@@ -101,6 +101,7 @@ export function reglaSoat(v: VehiculoRunt, ctx: Contexto): Resultado {
 
   if (a.huecos.length > 0) {
     nivel = peorNivel(nivel, 'revision');
+    valor += ` · ${a.huecos.length === 1 ? '1 periodo' : `${a.huecos.length} periodos`} sin SOAT en el historial`;
     const total = a.huecos.reduce((s, h) => s + h.dias, 0);
     hallazgos.push(hallazgo(ctx, id, 'revision', {
       titulo: `${duracion(total)} sin SOAT`,
@@ -185,6 +186,7 @@ export function reglaRtm(v: VehiculoRunt, ctx: Contexto): Resultado {
 
   if (a.huecos.length > 0) {
     nivel = peorNivel(nivel, 'revision');
+    valor += ` · ${a.huecos.length === 1 ? '1 periodo' : `${a.huecos.length} periodos`} sin revisión en el historial`;
     const total = a.huecos.reduce((s, h) => s + h.dias, 0);
     hallazgos.push(hallazgo(ctx, id, 'revision', {
       titulo: `${duracion(total)} sin revisión técnico-mecánica`,
