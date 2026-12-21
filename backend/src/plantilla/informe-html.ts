@@ -155,7 +155,8 @@ function seccionSiniestros(inf: Informe): string {
   const caja = (n: number, titulo: string, txt: string, clase: string) =>
     `<div class="sin-box ${n > 0 ? clase : 'cero'}"><span class="sin-num">${n}</span><span class="sin-txt"><strong>${titulo}</strong><span>${txt}</span></span></div>`;
   const filas = inf.evidencia.siniestros;
-  return `<h3 class="ev-title">Siniestros reportados por aseguradoras</h3>
+  return `<section class="block keep">
+  <h2>Siniestros reportados por aseguradoras</h2>
   <div class="sin-resumen">
     ${caja(r.total, 'Total', 'Reclamaciones registradas', 'pending')}
     ${caja(r.mayor, 'Mayor cuantía', 'Pérdida total indemnizada', 'alert')}
@@ -164,7 +165,8 @@ function seccionSiniestros(inf: Informe): string {
   ${filas.length > 0
     ? `<table><thead><tr><th>Fecha</th><th>Amparo</th><th>Severidad</th></tr></thead><tbody>${filas.map((f) => `<tr><td>${fechaCorta(f.fecha)}</td><td>${esc(f.amparo ?? '—')}</td><td>${esc(SEVERIDAD[f.severidad?.toLowerCase() ?? ''] ?? f.severidad ?? '—')}</td></tr>`).join('')}</tbody></table>`
     : ''}
-  <p class="muted sin-nota">Fuente: reclamaciones que reportan las aseguradoras desde 2008. Solo incluye vehículos que estuvieron asegurados y no trae la aseguradora, la póliza ni los valores pagados.</p>`;
+  <p class="muted sin-nota">Fuente: reclamaciones que reportan las aseguradoras desde 2008. Solo incluye vehículos que estuvieron asegurados y no trae la aseguradora, la póliza ni los valores pagados.</p>
+</section>`;
 }
 
 function tabla(titulo: string, columnas: string[], filas: string[][]): string {
@@ -235,6 +237,8 @@ ${inf.parcial ? `<p class="partial">${icono('na')}<span><strong>Informe parcial.
   <p class="note">${icono('na')}<span><strong>No disponible</strong> significa que no tuvimos acceso a ese dato. No significa que no exista un problema.</span></p>
 </section>
 
+${seccionSiniestros(inf)}
+
 ${inf.hallazgos.length > 0 ? `<section class="block">
   <h2>Hallazgos que requieren atención</h2>
   ${inf.hallazgos.map(hallazgo).join('')}
@@ -253,7 +257,6 @@ ${inf.hallazgos.length > 0 ? `<section class="block">
   ${inf.tipo === 'basico' ? '' : tablaVigencias('Historial de revisión técnico-mecánica', inf.evidencia.rtm, hoy, 'CDA', 'revisión')}
   ${inf.evidencia.propietarios ? `<h3 class="ev-title">Propietarios</h3><p class="muted">La fuente registra <strong class="t-strong">al menos ${plural(inf.evidencia.propietarios, 'propietario', 'propietarios')}</strong>. El historial completo, con nombres y fechas, está en el certificado de tradición.</p>` : ''}
   ${inf.evidencia.traspasos.length > 0 ? `<h3 class="ev-title">Traspasos registrados</h3><ul class="transfers">${inf.evidencia.traspasos.map((t) => `<li>${icono('traspaso')}<span>Traspaso del <strong>${fechaCorta(t)}</strong></span></li>`).join('')}</ul>` : ''}
-  ${seccionSiniestros(inf)}
   ${(inf.evidencia.accidentes ?? []).length > 0 ? tabla('Accidentes en Bogotá', ['Fecha', 'Gravedad'], inf.evidencia.accidentes.map((r) => [fechaCorta(r.fecha), r.gravedad ?? '—'])) : ''}
   ${inf.evidencia.hurto.length > 0 ? tabla('Registros judiciales de la placa', ['Fecha', 'Categoría', 'Estado'], inf.evidencia.hurto.map((r) => [fechaCorta(r.fecha), r.categoria ?? '—', r.estado ?? '—'])) : ''}
 </section>
