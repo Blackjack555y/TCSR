@@ -236,7 +236,11 @@ export interface Informe {
     soat: Vigencia[];
     rtm: Vigencia[];
     traspasos: string[];
+    /** Número de propietarios que reporta la fuente (puede quedarse corto). */
+    propietarios?: number | null;
     siniestros: Siniestros['registros'];
+    /** Conteo de reclamaciones; null si la fuente no se consultó o no respondió. */
+    siniestrosResumen?: { total: number; mayor: number; menor: number } | null;
     accidentes: Accidentes['registros'];
     hurto: Hurto['registros'];
   };

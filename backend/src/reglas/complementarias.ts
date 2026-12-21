@@ -186,7 +186,11 @@ export function reglaHistorial(d: Historial, b: Base, hoy: string): Resultado {
   const ultimo = [...d.traspasos].sort().at(-1);
   return {
     verificacion: {
-      ...verif(b, 'no_disponible', `Historial incompleto en la fuente${ultimo ? ` · último traspaso: ${fechaCorta(ultimo)}` : ''}`),
+      ...verif(b, 'no_disponible', [
+        d.propietarios ? `Al menos ${plural(d.propietarios, 'propietario', 'propietarios')}` : null,
+        'historial incompleto en la fuente',
+        ultimo ? `último traspaso: ${fechaCorta(ultimo)}` : null
+      ].filter(Boolean).join(' · ').replace(/^h/, 'H')),
       consulta: 'no_cubierta'
     },
     hallazgos: []

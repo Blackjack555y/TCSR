@@ -99,7 +99,8 @@ function tarjetaVehiculo(inf: Informe): string {
   if (!marca) return `<section class="vehicle"><span class="vehicle-desc">${esc(inf.vehiculo.descripcion)}</span></section>`;
   const avaluo = inf.verificaciones.find((v) => v.id === 'avaluo' && v.nivel === 'sin_hallazgos');
   const datos: [string, string | null | undefined][] = [
-    ['Modelo', dato('Modelo')], ['Clase', dato('Clase')], ['Color', dato('Color')], ['Servicio', dato('Servicio')]
+    ['Modelo', dato('Modelo')], ['Clase', dato('Clase')], ['Color', dato('Color')], ['Servicio', dato('Servicio')],
+    ['Propietarios', inf.evidencia.propietarios ? `al menos ${inf.evidencia.propietarios}` : null]
   ];
   return `<section class="vehicle-card">
     <div class="vc-main">
@@ -142,6 +143,28 @@ function tablaVigencias(titulo: string, filas: Vigencia[], hoy: string, columnaE
       return `${filaHueco}<tr><td>${fechaCorta(f.desde)}</td><td>${fechaCorta(f.hasta)}</td><td>${esc(f.entidad ?? '—')}</td><td>${vigente ? '<strong class="t-ok">Vigente</strong>' : 'No vigente'}</td></tr>`;
     }).join('')}</tbody>
   </table>`;
+}
+
+const plural = (n: number, uno: string, varios: string) => `${n} ${n === 1 ? uno : varios}`;
+
+const SEVERIDAD: Record<string, string> = { mayor: 'Mayor cuantía (pérdida total)', menor: 'Menor cuantía (reparación)' };
+
+function seccionSiniestros(inf: Informe): string {
+  const r = inf.evidencia.siniestrosResumen;
+  if (!r) return '';
+  const caja = (n: number, titulo: string, txt: string, clase: string) =>
+    `<div class="sin-box ${n > 0 ? clase : 'cero'}"><span class="sin-num">${n}</span><span class="sin-txt"><strong>${titulo}</strong><span>${txt}</span></span></div>`;
+  const filas = inf.evidencia.siniestros;
+  return `<h3 class="ev-title">Siniestros reportados por aseguradoras</h3>
+  <div class="sin-resumen">
+    ${caja(r.total, 'Total', 'Reclamaciones registradas', 'pending')}
+    ${caja(r.mayor, 'Mayor cuantía', 'Pérdida total indemnizada', 'alert')}
+    ${caja(r.menor, 'Menor cuantía', 'Reparaciones pagadas', 'pending')}
+  </div>
+  ${filas.length > 0
+    ? `<table><thead><tr><th>Fecha</th><th>Amparo</th><th>Severidad</th></tr></thead><tbody>${filas.map((f) => `<tr><td>${fechaCorta(f.fecha)}</td><td>${esc(f.amparo ?? '—')}</td><td>${esc(SEVERIDAD[f.severidad?.toLowerCase() ?? ''] ?? f.severidad ?? '—')}</td></tr>`).join('')}</tbody></table>`
+    : ''}
+  <p class="muted sin-nota">Fuente: reclamaciones que reportan las aseguradoras desde 2008. Solo incluye vehículos que estuvieron asegurados y no trae la aseguradora, la póliza ni los valores pagados.</p>`;
 }
 
 function tabla(titulo: string, columnas: string[], filas: string[][]): string {
@@ -228,8 +251,9 @@ ${inf.hallazgos.length > 0 ? `<section class="block">
   <table class="ficha"><tbody>${inf.vehiculo.ficha.map((f) => `<tr><th>${esc(f.etiqueta)}</th><td>${esc(f.valor)}</td></tr>`).join('')}</tbody></table>
   ${inf.tipo === 'basico' ? '' : tablaVigencias('Historial de SOAT', inf.evidencia.soat, hoy, 'Aseguradora', 'SOAT')}
   ${inf.tipo === 'basico' ? '' : tablaVigencias('Historial de revisión técnico-mecánica', inf.evidencia.rtm, hoy, 'CDA', 'revisión')}
+  ${inf.evidencia.propietarios ? `<h3 class="ev-title">Propietarios</h3><p class="muted">La fuente registra <strong class="t-strong">al menos ${plural(inf.evidencia.propietarios, 'propietario', 'propietarios')}</strong>. El historial completo, con nombres y fechas, está en el certificado de tradición.</p>` : ''}
   ${inf.evidencia.traspasos.length > 0 ? `<h3 class="ev-title">Traspasos registrados</h3><ul class="transfers">${inf.evidencia.traspasos.map((t) => `<li>${icono('traspaso')}<span>Traspaso del <strong>${fechaCorta(t)}</strong></span></li>`).join('')}</ul>` : ''}
-  ${inf.evidencia.siniestros.length > 0 ? tabla('Reclamaciones a aseguradoras', ['Fecha', 'Amparo', 'Severidad'], inf.evidencia.siniestros.map((r) => [fechaCorta(r.fecha), r.amparo ?? '—', r.severidad ?? '—'])) : ''}
+  ${seccionSiniestros(inf)}
   ${(inf.evidencia.accidentes ?? []).length > 0 ? tabla('Accidentes en Bogotá', ['Fecha', 'Gravedad'], inf.evidencia.accidentes.map((r) => [fechaCorta(r.fecha), r.gravedad ?? '—'])) : ''}
   ${inf.evidencia.hurto.length > 0 ? tabla('Registros judiciales de la placa', ['Fecha', 'Categoría', 'Estado'], inf.evidencia.hurto.map((r) => [fechaCorta(r.fecha), r.categoria ?? '—', r.estado ?? '—'])) : ''}
 </section>

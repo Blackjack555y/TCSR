@@ -190,6 +190,15 @@ thead th { background: var(--bg-2); color: var(--text-2); font-family: 'Sora', s
 tr { break-inside: avoid; }
 .gap td { background: var(--pending-bg); color: var(--pending); font-weight: 600; }
 .gap td .ico { width: 10px; height: 10px; vertical-align: -1px; margin-right: 4px; }
+.sin-resumen { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 6px; break-inside: avoid; }
+.sin-box { display: flex; align-items: center; gap: 8px; padding: 7px 10px; border-radius: 10px; background: var(--bg-1); border: 1px solid var(--line); border-top: 3px solid var(--c, var(--line)); }
+.sin-box.cero { --c: var(--ok); } .sin-box.pending { --c: var(--pending); } .sin-box.alert { --c: var(--alert); }
+.sin-num { font-family: 'Sora', sans-serif; font-weight: 800; font-size: 15pt; line-height: 1; color: var(--c); min-width: 18px; text-align: center; }
+.sin-box.alert .sin-num { color: var(--alert-text); }
+.sin-txt { display: flex; flex-direction: column; font-size: 7pt; line-height: 1.3; color: var(--text-2); }
+.sin-txt strong { color: var(--text-1); font-size: 7.5pt; }
+.sin-nota { font-size: 7.5pt; margin-top: 4px; }
+.t-strong { color: var(--text-1); }
 .transfers { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
 .transfers li { display: flex; align-items: center; gap: 6px; color: var(--text-2); font-size: 8.5pt; }
 .transfers .ico { width: 13px; height: 13px; color: var(--green-1); }
